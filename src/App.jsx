@@ -1,10 +1,9 @@
 import "./App.css";
 import { useEffect, useState } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Header from "./components/Header/Header.jsx";
 import Footer from "./components/Footer/Footer.jsx";
 import HomePage from "./pages/HomePage.jsx";
-import ProjectsPage from "./pages/ProjectsPage.jsx";
 import { scrollToId } from "./utils/scrollToId.jsx";
 
 function ScrollManager() {
@@ -47,7 +46,7 @@ function App() {
       <Header theme={theme} setTheme={setTheme} />
       <Routes>
         <Route path="/" element={<HomePage colors={colors} />} />
-        <Route path="/projects" element={<ProjectsPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Footer />
     </>

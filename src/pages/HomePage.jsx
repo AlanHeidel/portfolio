@@ -1,82 +1,65 @@
+import { useRef } from "react";
 import DotField from "../components/backgrounds/DotField/DotField";
 import Avatar from "../assets/img-personal.webp";
 import { scrollToId } from "../utils/scrollToId.jsx";
 import {
   FaGithub,
   FaLinkedin,
-  FaInstagram,
-  FaFolderOpen,
   FaEnvelope,
-  FaUserCircle,
-  FaStar,
-  FaCode,
-  FaMapMarkerAlt,
-  FaGraduationCap,
+  FaFolderOpen,
   FaDownload,
+  FaArrowDown,
 } from "react-icons/fa";
 import Slider from "../components/Slider/Slider.jsx";
-import AboutCard from "../components/AboutCard/AboutCard.jsx";
+import AboutSection from "../components/AboutSection/AboutSection.jsx";
 import SkillsSection from "../components/SkillsSection/SkillsSection.jsx";
-import ScrollStack from "../components/ScrollStack/ScrollStack.jsx";
+import ContactSection from "../components/ContactSection/ContactSection.jsx";
+import FeaturedProjects from "../components/FeaturedProjects/FeaturedProjects.jsx";
+import SectionRuler from "../components/SectionRuler/SectionRuler.jsx";
+import ParticleOrbit from "../components/ParticleOrbit/ParticleOrbit.jsx";
+import { cvUrl } from "../data/profile.js";
+import "./HomePage.css";
 
 export default function HomePage({ colors }) {
+  const mainRef = useRef(null);
+  const emailDialogRef = useRef(null);
+
   return (
-    <>
-      <div className="background-container">
-        <DotField
-          dotRadius={3}
-          dotSpacing={25}
-          gradientFrom={colors.base}
-          gradientTo={colors.base}
-          glowRadius={100}
-          glowColor="transparent"
-        />
-      </div>
-      <div className="content">
-        <main className="main-content">
-          <div className="index-container" id="home">
+    <div className="home-page">
+      <main className="main-content" id="portfolio-content" ref={mainRef}>
+        <section className="index-container" id="home" aria-labelledby="home-title">
+          <div className="hero-frame">
             <div className="index-main-content">
+              <div className="background-container" aria-hidden="true">
+                <DotField
+                  dotRadius={3}
+                  dotSpacing={25}
+                  gradientFrom={colors.base}
+                  gradientTo={colors.base}
+                  glowRadius={100}
+                  glowColor="transparent"
+                />
+              </div>
               <div className="presentation-container">
-                <div className="text-content">
-                  <h1 className="title">Hola, soy Alan Heidel</h1>
-                  <span className="sub-title">Desarrollador Fullstack</span>
+                <div>
+                  <h1 className="title" id="home-title">Hola, soy <span>Alan Heidel</span></h1>
+                  <span className="sub-title">Cloud y ciberseguridad</span>
                 </div>
                 <div className="description-content">
                   <p>
-                    Con +1 año de experiencia. Concibo el desarrollo como una forma de
-                    <span className="span-text"> simplificar lo complejo </span>
-                    y crear productos intuitivos, sólidos y funcionales.
+                    <span className="span-text">Casi 2 años de experiencia</span> desarrollando
+                    aplicaciones web. Hoy estudio cómo se diseñan, despliegan y protegen los
+                    sistemas en la nube.
                   </p>
-                </div>
-                <div className="social-container">
-                  <div className="social-contact">
-                    <a
-                      href="https://www.linkedin.com/in/alanheidel/"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <FaLinkedin className="social-icon" size={30} color="currentColor" />
-                    </a>
-                    <a href="https://github.com/AlanHeidel" target="_blank" rel="noreferrer">
-                      <FaGithub className="social-icon" size={30} color="currentColor" />
-                    </a>
-                    <a
-                      href="https://www.instagram.com/alanheidel/"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <FaInstagram className="social-icon" size={30} color="currentColor" />
-                    </a>
-                  </div>
                 </div>
                 <div className="buttons-container">
                   <button className="btn-primary" onClick={() => scrollToId("projects")}>
                     <FaFolderOpen size={18} className="icon-btn" />
-                    Ver Proyectos
+                    Ver proyectos
                   </button>
                   <a
                     className="btn-secondary"
-                    href="https://drive.google.com/file/d/15CBLgleusIqHXhw7K6oxG2CCMxQ5JXAl/view?usp=drive_link"
+                    href={cvUrl}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -84,66 +67,35 @@ export default function HomePage({ colors }) {
                     Descargar CV
                   </a>
                 </div>
+                <div>
+                  <div className="social-contact">
+                    <a
+                      href="https://www.linkedin.com/in/alanheidel/"
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label="LinkedIn"
+                    >
+                      <FaLinkedin className="social-icon" aria-hidden="true" />
+                    </a>
+                    <a href="https://github.com/AlanHeidel" target="_blank" rel="noreferrer" aria-label="GitHub">
+                      <FaGithub className="social-icon" aria-hidden="true" />
+                    </a>
+                    <button
+                      type="button"
+                      aria-label="Enviar email"
+                      aria-haspopup="dialog"
+                      onClick={() => emailDialogRef.current?.showModal()}
+                    >
+                      <FaEnvelope className="social-icon" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
               </div>
               <div className="avatar-content">
                 <div className="avatar-wrapper">
-                  <img className="img-avatar glow-pulse" src={Avatar} alt="image-logo-avatar" />
+                  <img src={Avatar} alt="Alan Heidel" />
                 </div>
-                <div className="floating-icon icon-1">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <circle cx="12" cy="12" r="2" />
-                    <ellipse
-                      cx="12"
-                      cy="12"
-                      rx="11"
-                      ry="4.5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.2"
-                    />
-                    <ellipse
-                      cx="12"
-                      cy="12"
-                      rx="11"
-                      ry="4.5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.2"
-                      transform="rotate(60 12 12)"
-                    />
-                    <ellipse
-                      cx="12"
-                      cy="12"
-                      rx="11"
-                      ry="4.5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.2"
-                      transform="rotate(120 12 12)"
-                    />
-                  </svg>
-                </div>
-
-                <div className="floating-icon icon-2" data-tooltip="Code">
-                  <span>{"</>"}</span>
-                </div>
-
-                <div className="floating-icon icon-3" data-tooltip="Server">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <rect x="3" y="4" width="18" height="6" rx="1.8" />
-                    <rect x="3" y="14" width="18" height="6" rx="1.8" />
-                    <circle cx="7" cy="7" r="0.5" fill="currentColor" />
-                    <circle cx="7" cy="17" r="0.5" fill="currentColor" />
-                  </svg>
-                </div>
-
-                <div className="floating-icon icon-4" data-tooltip="Database">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <ellipse cx="12" cy="6" rx="8" ry="3" />
-                    <path d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6" />
-                    <path d="M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" />
-                  </svg>
-                </div>
+                <ParticleOrbit color={colors.active} />
               </div>
             </div>
 
@@ -152,164 +104,29 @@ export default function HomePage({ colors }) {
                 <Slider />
               </div>
 
-              <div className="scrolldown-container">
-                <button className="scrolldown-btn" onClick={() => scrollToId("projects")}>
-                  <svg className="scrolldown-img" viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg">
-                    <line
-                      x1="10"
-                      y1="40"
-                      x2="50"
-                      y2="80"
-                      stroke="currentColor"
-                      strokeWidth="12"
-                      strokeLinecap="round"
-                    />
-                    <line
-                      x1="90"
-                      y1="40"
-                      x2="50"
-                      y2="80"
-                      stroke="currentColor"
-                      strokeWidth="12"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </button>
-              </div>
+              <button
+                className="scrolldown-btn"
+                aria-label="Ir a proyectos destacados"
+                onClick={() => scrollToId("projects")}
+              >
+                <FaArrowDown aria-hidden="true" />
+              </button>
             </div>
           </div>
+        </section>
 
-          <section className="projects-section" id="projects">
-            <div className="projects-container">
-              <div className="title-backdrop" data-text="Proyectos">
-                <h2>Proyectos</h2>
-              </div>
-              <p className="section-description">
-                Una selección de proyectos que resume el tipo de soluciones que me interesa
-                diseñar y desarrollar.
-              </p>
-              <ScrollStack />
-            </div>
-          </section>
+        <section id="projects" aria-labelledby="featured-projects-title">
+          <div className="section-caption" aria-hidden="true">Mis proyectos</div>
+          <FeaturedProjects />
+        </section>
 
-          <section className="about-section" id="aboutme">
-            <div className="title-backdrop" data-text="Sobre mi">
-              <h2>Sobre mí</h2>
-            </div>
-            <p className="section-description">
-              Mi enfoque profesional, mis intereses y la manera en la que trabajo día a día.
-            </p>
-            <div className="about-container">
-              <div className="about-img-container">
-                <img className="about-img" src={Avatar} alt="" />
-              </div>
-              <div className="about-btn-container">
-                <div className="about-description-container">
-                  <AboutCard
-                    icon={<FaUserCircle />}
-                    title="Perfil"
-                    description="Estudiante avanzado de Ingeniería en Sistemas. Me apasiona construir soluciones a problemas reales, cuidando tanto la lógica como la experiencia de uso."
-                  />
-                  <AboutCard
-                    icon={<FaStar />}
-                    title="Intereses"
-                    description="Me motiva entender cómo funcionan las cosas en profundidad, mejorar productos existentes y aprender nuevas herramientas."
-                  />
-                  <AboutCard
-                    icon={<FaCode />}
-                    title="Tecnologías"
-                    description="Trabajo principalmente con JavaScript, React, Node.js y bases de datos relacionales gestionadas a través de ORMs."
-                  />
-                  <AboutCard
-                    icon={<FaMapMarkerAlt />}
-                    title="Ubicación"
-                    description="Actualmente resido en Rosario, Argentina. Abierto a trabajo remoto/presencial y a colaborar en proyectos de distintas partes del mundo."
-                  />
-                  <AboutCard
-                    icon={<FaGraduationCap />}
-                    title="Formación"
-                    description="Ingeniería en Sistemas en UTN. Nivel intermedio de inglés (autodidacta), con buena comprensión lectora y técnica."
-                  />
-                  <AboutCard
-                    icon={<FaEnvelope />}
-                    title="Contacto"
-                    description="Podés contactarme a través de: "
-                    links={[
-                      {
-                        icon: <FaLinkedin className="social-icon" size={24} color="#f0f0f0" />,
-                        href: "https://linkedin.com/in/AlanHeidel",
-                      },
-                      {
-                        icon: <FaGithub className="social-icon" size={24} color="#f0f0f0" />,
-                        href: "https://github.com/AlanHeidel",
-                      },
-                      {
-                        icon: <FaInstagram className="social-icon" size={24} color="#f0f0f0" />,
-                        href: "https://instagram.com/AlanHeidel",
-                      },
-                    ]}
-                  />
-                </div>
-                <div className="btn-about-cv-container">
-                  <a
-                    href="https://drive.google.com/file/d/15CBLgleusIqHXhw7K6oxG2CCMxQ5JXAl/view?usp=drive_link"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn-secondary"
-                  >
-                    <FaDownload className="icon-btn" /> Descargar CV
-                  </a>
-                </div>
-              </div>
-            </div>
-          </section>
+        <AboutSection />
 
-          <section className="skills-section" id="skills">
-            <div className="skills-container">
-              <div className="title-backdrop" data-text="Skills">
-                <h2>Skills</h2>
-              </div>
-              <p className="section-description">
-                Habilidades técnicas y conocimientos aplicados en proyectos, desarrollados
-                mediante la práctica y el aprendizaje continuo.
-              </p>
-              <SkillsSection />
-            </div>
-          </section>
+        <SkillsSection />
 
-          <section className="contact-section" id="contact">
-            <div className="contact-container">
-              <div className="title-backdrop" data-text="Contacto">
-                <h2>Contacto</h2>
-              </div>
-              <p className="section-description">
-                Estoy abierto a nuevas oportunidades y proyectos desafiantes. No dudes en
-                contactarme para conversar y explorar posibles colaboraciones.
-              </p>
-              <div className="buttons-container-footer">
-                <a
-                  href="https://www.linkedin.com/in/AlanHeidel/"
-                  className="btn-primary"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <FaLinkedin size={20} className="icon-btn" />
-                  Linkedin
-                </a>
-                <a
-                  href="mailto:alanmax2015.aheidel@gmail.com"
-                  className="btn-secondary"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <FaEnvelope size={20} className="icon-btn" />
-                  Enviar e-mail
-                </a>
-              </div>
-            </div>
-          </section>
-        </main>
-      </div>
-    </>
+        <ContactSection particleColor={colors.active} dialogRef={emailDialogRef} />
+      </main>
+      <SectionRuler mainRef={mainRef} />
+    </div>
   );
 }

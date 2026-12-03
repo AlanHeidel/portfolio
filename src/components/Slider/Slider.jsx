@@ -42,23 +42,11 @@ export default function Slider() {
         ref={trackRef}
         style={{ "--shift": `${shift}px` }}
       >
-        {techIcons.map(({ label, icon: Icon }) => (
-          <div key={label} className="tech-card">
-            <Icon className={"tech-icon"} size={40} />
+        {Array.from({ length: copies }, (_, copy) => techIcons.map((tech) => (
+          <div key={`${copy}-${tech.label}`} className="tech-card">
+            <tech.icon className="tech-icon" size={40} />
           </div>
-        ))}
-
-        {techIcons.map(({ label, icon: Icon }) => (
-          <div key={label} className="tech-card">
-            <Icon className={"tech-icon"} size={40} />
-          </div>
-        ))}
-
-        {techIcons.map(({ label, icon: Icon }) => (
-          <div key={label} className="tech-card">
-            <Icon className={"tech-icon"} size={40} />
-          </div>
-        ))}
+        )))}
       </div>
     </div>
   );

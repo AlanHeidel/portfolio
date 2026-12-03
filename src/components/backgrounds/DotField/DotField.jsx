@@ -20,7 +20,6 @@ const DotField = memo(({
     ...rest
 }) => {
     const canvasRef = useRef(null);
-    const svgRef = useRef(null);
     const glowRef = useRef(null);
     const dotsRef = useRef([]);
     const mouseRef = useRef({ x: -9999, y: -9999, prevX: -9999, prevY: -9999, speed: 0 });
@@ -222,7 +221,6 @@ const DotField = memo(({
             window.removeEventListener('resize', resize);
             window.removeEventListener('mousemove', onMouseMove);
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
@@ -241,7 +239,6 @@ const DotField = memo(({
                 }}
             />
             <svg
-                ref={svgRef}
                 style={{
                     position: 'absolute',
                     inset: 0,

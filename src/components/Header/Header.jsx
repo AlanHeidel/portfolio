@@ -1,30 +1,28 @@
 import "./Header.css";
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { FaDownload } from "react-icons/fa";
 import Icon from "../../assets/icon.svg";
 import Icon2 from "../../assets/icon2.svg";
 import SunIcon from "../../assets/theme/sun-icon.svg";
 import MoonIcon from "../../assets/theme/moon-icon.svg";
 import { scrollToId } from "../../utils/scrollToId.jsx";
 import BurgerButton from "./BurgerButton/BurgerButton.jsx";
+import { cvUrl } from "../../data/profile.js";
 
 const FULL_NAME = "Alan Heidel";
 const navLinks = [
-  { label: "Inicio", kind: "home", id: "home" },
-  { label: "Proyectos", kind: "route", to: "/projects" },
-  { label: "Sobre Mi", kind: "section", id: "aboutme" },
-  { label: "Skills", kind: "section", id: "skills" },
-  { label: "Contacto", kind: "section", id: "contact" },
+  { label: "Inicio", id: "home" },
+  { label: "Proyectos", id: "projects" },
+  { label: "Sobre mí", id: "aboutme" },
+  { label: "Skills", id: "skills" },
+  { label: "Contacto", id: "contact" },
 ];
 
 export default function Header({ theme, setTheme }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [displayName, setDisplayName] = useState(FULL_NAME);
-  const typingTimeout = useRef();
   const headerRef = useRef(null);
-  const location = useLocation();
-  const navigate = useNavigate();
 
   useEffect(() => {
     const onClickOutside = (event) => {
@@ -36,10 +34,6 @@ export default function Header({ theme, setTheme }) {
     document.addEventListener("mousedown", onClickOutside);
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [location.pathname, location.hash]);
 
   const toggleTheme = () => setTheme((prev) => (prev === "dark" ? "light" : "dark"));
 
@@ -54,124 +48,75 @@ export default function Header({ theme, setTheme }) {
   }, []);
 
   useEffect(() => {
-    if (typingTimeout.current) clearTimeout(typingTimeout.current);
-
     const isDeleting = scrolled && displayName.length > 0;
     const isTyping = !scrolled && displayName.length < FULL_NAME.length;
     if (!isDeleting && !isTyping) return;
 
-    typingTimeout.current = setTimeout(() => {
+    const timeout = setTimeout(() => {
       setDisplayName((prev) =>
         scrolled ? prev.slice(0, -1) : FULL_NAME.slice(0, prev.length + 1)
       );
     }, 60);
 
-    return () => clearTimeout(typingTimeout.current);
+    return () => clearTimeout(timeout);
   }, [scrolled, displayName]);
 
-  const navigateToHomeSection = (id) => {
-    if (location.pathname === "/") {
-      scrollToId(id);
-      return;
-    }
-
-    navigate(`/#${id}`);
+  const handleNavClick = (id) => {
+    setMenuOpen(false);
+    scrollToId(id);
   };
 
-  const handleLogoClick = () => {
-    navigateToHomeSection("home");
-  };
-
-  const handleNavClick = (link) => {
-    if (link.kind === "route") {
-      if (location.pathname === link.to) {
-        window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-        return;
-      }
-
-      navigate(link.to);
-      return;
-    }
-
-    navigateToHomeSection(link.id);
-  };
-
-  const isProjectsRoute = location.pathname === "/projects";
+  const renderLinks = () => navLinks.map(({ label, id }) => (
+    <li key={id}>
+      <button
+        className={!scrolled && id === "home" ? "active" : ""}
+        onClick={() => handleNavClick(id)}
+      >
+        {label}
+      </button>
+    </li>
+  ));
 
   return (
-    <header
-      ref={headerRef}
-      className={`header-pill ${scrolled ? " scrolled" : ""} ${menuOpen ? "open" : ""}`}
-    >
+    <header ref={headerRef} className="site-header">
       <div className="header-container">
-        <div onClick={handleLogoClick} className={`name-container${scrolled ? " scrolled" : ""}`}>
-          <img src={Icon} alt="Logo" width={22} height={22} />
-          <span className="name">{displayName}</span>
-          <img src={Icon2} alt="Logo" width={22} height={22} />
-        </div>
+        <button type="button" onClick={() => handleNavClick("home")} aria-label="Alan Heidel, inicio" className="name-container">
+          <span className="name-mark">
+            <img src={Icon} alt="" width={18} height={18} />
+            <span className="name">{displayName}</span>
+            <img src={Icon2} alt="" width={18} height={18} />
+          </span>
+        </button>
 
-        <nav className="header-nav-desktop">
-          <ul className="header-list-desktop">
-            {navLinks.map((link) => (
-              <li key={link.label}>
-                <button
-                  className={link.kind === "route" && isProjectsRoute ? "active" : ""}
-                  onClick={() => handleNavClick(link)}
-                >
-                  {link.label}
-                </button>
-              </li>
-            ))}
-          </ul>
+        <nav className="header-nav-desktop" aria-label="Navegación principal">
+          <ul className="header-list">{renderLinks()}</ul>
         </nav>
 
-        <div className="theme-container">
-          <button className="theme-toggle" onClick={toggleTheme} aria-label="Change theme">
+        <div className="header-actions">
+          <button className="theme-toggle" onClick={toggleTheme} aria-label="Cambiar tema">
             <img
               src={SunIcon}
               alt=""
-              className={`theme-icon sun ${theme === "dark" ? "show" : ""}`}
+              className={`theme-icon ${theme === "dark" ? "show" : ""}`}
             />
             <img
               src={MoonIcon}
               alt=""
-              className={`theme-icon moon ${theme === "light" ? "show" : ""}`}
+              className={`theme-icon ${theme === "light" ? "show" : ""}`}
             />
           </button>
-        </div>
-
-        <div className="burger-button-container">
-          <div className="theme-container-mobile">
-            <button className="theme-toggle" onClick={toggleTheme} aria-label="Change theme">
-              <img
-                src={SunIcon}
-                alt=""
-                className={`theme-icon sun ${theme === "dark" ? "show" : ""}`}
-              />
-              <img
-                src={MoonIcon}
-                alt=""
-                className={`theme-icon moon ${theme === "light" ? "show" : ""}`}
-              />
-            </button>
+          <a className="header-cv" href={cvUrl} target="_blank" rel="noreferrer" aria-label="Descargar CV">
+            <FaDownload aria-hidden="true" />
+            <span><span className="header-cv-verb">Descargar </span>CV</span>
+          </a>
+          <div className="burger-button-container">
+            <BurgerButton open={menuOpen} setOpen={setMenuOpen} />
           </div>
-          <BurgerButton open={menuOpen} setOpen={setMenuOpen} />
         </div>
       </div>
       <div className={`menu-mobile ${menuOpen ? "open" : ""}`}>
-        <nav className="header-nav-mobile">
-          <ul className="header-list-mobile">
-            {navLinks.map((link) => (
-              <li key={link.label}>
-                <button
-                  className={link.kind === "route" && isProjectsRoute ? "active" : ""}
-                  onClick={() => handleNavClick(link)}
-                >
-                  {link.label}
-                </button>
-              </li>
-            ))}
-          </ul>
+        <nav className="header-nav-mobile" aria-label="Navegación principal">
+          <ul className="header-list">{renderLinks()}</ul>
         </nav>
       </div>
     </header>

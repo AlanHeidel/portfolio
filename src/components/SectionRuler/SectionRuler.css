@@ -1,0 +1,306 @@
+.section-ruler {
+  --ruler-label-inset: clamp(10px, 1.13vw, 22px);
+  --ruler-inactive: color-mix(in srgb, var(--ruler-muted) 63%, var(--ruler-surface));
+  --ruler-history-step: clamp(11px, 10cqi, 24px);
+  position: fixed;
+  z-index: 7;
+  inset: calc(var(--site-header-height) + 12px) 0 22px auto;
+  width: var(--ruler-gutter);
+  container-type: inline-size;
+  color: var(--ruler-muted);
+  pointer-events: none;
+}
+
+.section-ruler-entry {
+  text-decoration: none;
+}
+
+.section-ruler-entry :is(.section-ruler-heading, .section-ruler-pending, .section-ruler-flight > span) {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.section-ruler-overview {
+  position: absolute;
+  top: clamp(12px, var(--section-progress, 0%), calc(100% - 12px));
+  right: 58px;
+  display: flex;
+  visibility: hidden;
+  transform: translateY(-50%);
+  color: var(--ruler-muted);
+  font: 600 clamp(11px, 1.05vw, 17px)/1 "Montserrat", system-ui, sans-serif;
+  letter-spacing: 0.018em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.section-ruler[data-inspecting] {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.section-ruler[data-overview] .section-ruler-overview {
+  visibility: visible;
+  opacity: var(--overview-opacity);
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.section-ruler[data-overview] :is(.section-ruler-heading, .section-ruler-pending, .section-ruler-flight > span) {
+  opacity: calc(1 - var(--overview-opacity));
+  pointer-events: none;
+}
+
+.section-ruler-entry:is([aria-current], :hover, :focus-visible) .section-ruler-overview {
+  color: var(--text-primary);
+}
+
+.section-ruler-entry:focus-visible .section-ruler-overview {
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+}
+
+.section-ruler-entry:is(:hover, :focus-visible) :is(.section-ruler-heading, .section-ruler-pending, .section-ruler-flight > span) {
+  color: var(--text-primary);
+}
+
+.section-ruler-entry:focus-visible :is(.section-ruler-heading, .section-ruler-pending, .section-ruler-flight > span) {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+
+.section-ruler-heading,
+.section-ruler-pending {
+  position: absolute;
+  right: var(--ruler-label-inset);
+  display: flex;
+  white-space: nowrap;
+}
+
+.section-ruler-pending[data-flight] > [data-lifted] {
+  visibility: hidden;
+}
+
+.section-ruler-heading,
+.section-ruler-flight > span {
+  color: var(--ruler-inactive);
+  color: color-mix(
+    in srgb,
+    var(--text-primary) calc(var(--ruler-highlight, 0) * 100%),
+    var(--ruler-inactive)
+  );
+}
+
+.section-ruler-heading {
+  top: calc(var(--heading-row) * var(--ruler-history-step));
+  visibility: hidden;
+  font: 600 clamp(8px, 13.7cqi, 32px)/1 "Montserrat", system-ui, sans-serif;
+  letter-spacing: 0.018em;
+  text-transform: uppercase;
+  transform-origin: top right;
+}
+
+.section-ruler-pending,
+.section-ruler-flight {
+  font: 600 clamp(7px, 7.7cqi, 18px)/1 "Montserrat", system-ui, sans-serif;
+  letter-spacing: 0.018em;
+  text-transform: uppercase;
+}
+
+.section-ruler-glyph {
+  display: block;
+  scale: 1.09 0.88;
+  text-shadow:
+    0 0 2px var(--ruler-surface),
+    0 0 5px var(--ruler-surface);
+}
+
+.section-ruler-pending {
+  bottom: calc(var(--pending-row) * 1.18em);
+  right: calc(var(--ruler-label-inset) + 24px);
+  color: var(--ruler-inactive);
+}
+
+.section-ruler-flight {
+  visibility: hidden;
+}
+
+.section-ruler-flight > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  white-space: pre;
+}
+
+.section-ruler-flight .section-ruler-glyph {
+  text-shadow: none;
+}
+
+.section-ruler-track {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 10px;
+  border-right: 1px solid var(--ruler-line);
+  pointer-events: none;
+  transition: width 220ms ease;
+}
+
+.section-ruler[data-inspecting] .section-ruler-track {
+  width: 28px;
+}
+
+.section-ruler-ticks-window {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 56px;
+  clip-path: inset(-6px 0);
+}
+
+.section-ruler-ticks {
+  position: absolute;
+  inset: var(--ruler-scale-top, 0%) 0 auto;
+  height: var(--ruler-scale-height, 100%);
+  background: repeating-linear-gradient(to bottom, var(--ruler-line) 0 1px, transparent 1px 2%) right top / 7px 100% no-repeat;
+}
+
+.section-ruler-ticks::before {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 5px;
+  background: repeating-linear-gradient(to bottom, var(--ruler-line) 0 1px, transparent 1px 1%);
+  opacity: var(--ruler-detail-opacity, 1);
+  content: "";
+}
+
+.section-ruler-tick {
+  position: absolute;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transform: translateY(-50%);
+  color: var(--ruler-muted);
+  font: 600 10px/1 var(--ruler-mono);
+}
+
+.section-ruler-tick::after {
+  width: 13px;
+  border-top: 1px solid currentColor;
+  transition: width 220ms ease;
+  content: "";
+}
+
+.section-ruler-tick:nth-child(even) {
+  opacity: var(--ruler-detail-opacity, 1);
+}
+
+.section-ruler[data-inspecting] .section-ruler-tick::after {
+  width: 23px;
+}
+
+.section-ruler-marker {
+  position: absolute;
+  top: var(--ruler-marker-position, 0%);
+  right: 0;
+  width: 48px;
+  height: 1.5px;
+  background-color: color-mix(in srgb, var(--text-primary) 82%, var(--ruler-surface));
+  box-shadow: 0 0 6px color-mix(in srgb, var(--text-primary) 34%, transparent);
+  opacity: var(--ruler-marker-opacity, 0);
+  transition: width 220ms ease;
+}
+
+.section-ruler[data-inspecting] .section-ruler-marker {
+  width: 64px;
+}
+
+.section-ruler-percent {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  padding: 2px 1px;
+  background-color: var(--ruler-surface);
+  color: var(--text-primary);
+  font: 450 10px/1 var(--ruler-mono);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+.section-ruler[data-scroll-end] .section-ruler-percent {
+  top: auto;
+  bottom: 5px;
+}
+
+.section-ruler-scrollbar {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 30px;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.section-ruler-scrollbar:focus-visible {
+  outline: 1px solid var(--ruler-muted);
+  outline-offset: -1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-ruler-track,
+  .section-ruler-tick::after,
+  .section-ruler-marker,
+  .section-ruler-percent {
+    transition: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .section-ruler {
+    bottom: 20px;
+  }
+
+  .section-ruler-heading {
+    top: 0;
+    right: 50%;
+    margin-right: -0.5em;
+    font-size: 10px;
+    writing-mode: vertical-rl;
+  }
+
+  .section-ruler-glyph {
+    scale: none;
+  }
+
+  .section-ruler-pending,
+  .section-ruler-flight,
+  .section-ruler-overview,
+  .section-ruler-scrollbar {
+    display: none;
+  }
+
+  .section-ruler-track {
+    top: 88px;
+  }
+
+  .section-ruler-ticks-window {
+    width: var(--ruler-gutter);
+  }
+
+  .section-ruler-ticks {
+    background-size: 4px 100%;
+  }
+
+  .section-ruler-tick {
+    gap: 2px;
+    font-size: 8px;
+  }
+
+  .section-ruler-tick::after {
+    width: 7px;
+  }
+
+  .section-ruler-marker {
+    width: 27px;
+  }
+}
