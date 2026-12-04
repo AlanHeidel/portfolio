@@ -23,7 +23,9 @@ const scrollSmoothing = 0.065;
 const activeHeadingOffset = 8;
 const activeHeadingInset = 18;
 const inactiveHeadingInset = 24;
-const activeHeadingScale = 1.26;
+const activeHeadingScale = 1.05;
+const activeHeadingSize = 0.9;
+const activeHeadingScaleY = activeHeadingScale * activeHeadingSize;
 const historyScale = 0.52;
 
 function Letters({ label }) {
@@ -188,7 +190,7 @@ export default function SectionRuler({ mainRef }) {
         const current = index === active;
         const previous = index < active && !compact.matches;
         const incoming = entry.stage > 0 && entry.stage < finalStage;
-        const headingScaleX = compact.matches ? activeHeadingScale : (entry.activeScaleX ?? activeHeadingScale);
+        const headingScaleX = compact.matches ? activeHeadingScaleY : (entry.activeScaleX ?? activeHeadingScaleY);
         const headingInset = current ? mix(activeHeadingInset, inactiveHeadingInset, changeover) : inactiveHeadingInset;
         entry.link.tabIndex = current || !compact.matches ? 0 : -1;
         entry.link.ariaCurrent = current ? "location" : null;
@@ -201,7 +203,7 @@ export default function SectionRuler({ mainRef }) {
           x: compact.matches ? 0 : -headingInset,
           y: current && !compact.matches ? activeHeadingOffset * (1 - changeover) : 0,
           scaleX: current ? mix(headingScaleX, historyScale, changeover) : historyScale,
-          scaleY: current ? mix(activeHeadingScale, historyScale, changeover) : historyScale,
+          scaleY: current ? mix(activeHeadingScaleY, historyScale, changeover) : historyScale,
         });
         if (incoming) animateLetters(entry, railX);
       });
@@ -278,8 +280,8 @@ export default function SectionRuler({ mainRef }) {
           const pendingPositions = entries.map((entry) => {
             entry.setHeading({ x: 0, y: activeHeadingOffset, scale: 1 });
             const { right, width } = entry.heading.getBoundingClientRect();
-            entry.activeScaleX = Math.min(activeHeadingScale, (right - origin.left - 3) / width);
-            entry.setHeading({ x: -activeHeadingInset, scaleX: entry.activeScaleX, scaleY: activeHeadingScale });
+            entry.activeScaleX = Math.min(activeHeadingScale, (right - origin.left - 3) / width) * activeHeadingSize;
+            entry.setHeading({ x: -activeHeadingInset, scaleX: entry.activeScaleX, scaleY: activeHeadingScaleY });
             entry.from = [...entry.pending.children].map((letter) => center(letter, origin));
             entry.to = [...entry.heading.children].map((letter) => center(letter, origin));
             const first = entry.from[0];
