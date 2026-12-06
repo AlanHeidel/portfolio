@@ -1,18 +1,13 @@
 ﻿import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { sections } from "../../data/sections.js";
 import { scrollToId } from "../../utils/scrollToId.jsx";
 import { dockStage, finalStage, getRulerFlight, getRulerTiming } from "./sectionRulerMotion.js";
 import "./SectionRuler.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const sections = [
-  { id: "projects", label: "Proyectos" },
-  { id: "aboutme", label: "Sobre mí" },
-  { id: "skills", label: "Skills" },
-  { id: "contact", label: "Contacto" },
-];
 const rulerTicks = Array.from({ length: 21 }, (_, index) => index * 5);
 
 const clamp = gsap.utils.clamp(0, 1);
@@ -95,6 +90,7 @@ export default function SectionRuler({ mainRef }) {
     const entries = headings.map((heading, index) => ({
       link: heading.parentElement,
       heading,
+      start: heading.parentElement.querySelector(".section-ruler-start"),
       pending: pending[index],
       flight: flights[index],
       overview: heading.parentElement.querySelector(".section-ruler-overview"),
@@ -111,6 +107,7 @@ export default function SectionRuler({ mainRef }) {
     let timing;
     let refreshFrame = 0;
     let active = -1;
+    let atTop = window.scrollY <= 0;
     let inspecting = false;
     let dragPointer = null;
     let inspectionTween;
@@ -126,7 +123,7 @@ export default function SectionRuler({ mainRef }) {
       ruler.style.setProperty("--ruler-scale-height", `${100 / range}%`);
       ruler.style.setProperty("--ruler-scale-top", `${-100 * start / range}%`);
       ruler.style.setProperty("--ruler-marker-position", `${scrollProgress * 100}%`);
-      ruler.style.setProperty("--ruler-marker-opacity", clamp(scrollProgress / 0.1));
+      ruler.style.setProperty("--ruler-scroll-opacity", clamp(scrollProgress / 0.1));
       ruler.style.setProperty("--ruler-detail-opacity", 1 - overview);
       ruler.toggleAttribute("data-scroll-end", scrollProgress >= 0.97);
       progressLabel.textContent = `%${String(Math.round(scrollProgress * 100)).padStart(3, "0")}`;
@@ -155,7 +152,7 @@ export default function SectionRuler({ mainRef }) {
         [...entry.overview.children].map((slot, letter) => {
           const traveling = entry.pending.hasAttribute("data-flight") &&
             entry.pending.children[letter].hasAttribute("data-lifted");
-          const source = index <= active ? entry.heading.children[letter] :
+          const source = atTop ? entry.start.children[letter] : index <= active ? entry.heading.children[letter] :
             (traveling ? entry.flight : entry.pending).children[letter];
           const from = center(source, origin);
           const to = center(slot, origin);
@@ -192,7 +189,7 @@ export default function SectionRuler({ mainRef }) {
         const incoming = entry.stage > 0 && entry.stage < finalStage;
         const headingScaleX = compact.matches ? activeHeadingScaleY : (entry.activeScaleX ?? activeHeadingScaleY);
         const headingInset = current ? mix(activeHeadingInset, inactiveHeadingInset, changeover) : inactiveHeadingInset;
-        entry.link.tabIndex = current || !compact.matches ? 0 : -1;
+        entry.link.tabIndex = atTop || current || !compact.matches ? 0 : -1;
         entry.link.ariaCurrent = current ? "location" : null;
         entry.pending.style.visibility = index > active ? "visible" : "hidden";
         entry.pending.toggleAttribute("data-flight", incoming);
@@ -212,12 +209,21 @@ export default function SectionRuler({ mainRef }) {
 
     function update(trigger, refreshing = false) {
       const scroll = trigger.scroll();
+      const wasAtTop = atTop;
+      atTop = scroll <= 0;
+      ruler.toggleAttribute("data-at-top", atTop);
       const next = transitions.findIndex((end) => scroll < end);
       const nextActive = (next === -1 ? sections.length : next) - 1;
       const sectionChanged = active !== nextActive;
       active = nextActive;
       const motionEnabled = timing && !compact.matches && !reducedMotion.matches;
       const targetProgress = scroll > 0 ? trigger.progress : 0;
+
+      if (atTop) {
+        setInspecting(false);
+      } else if (wasAtTop && !compact.matches) {
+        setInspecting(dragPointer !== null || document.activeElement === track || track.matches(":hover"));
+      }
 
       track.setAttribute("aria-valuenow", Math.round(targetProgress * 100));
       scrollTween?.kill();
@@ -263,12 +269,11 @@ export default function SectionRuler({ mainRef }) {
         const viewport = window.innerHeight;
         const origin = ruler.getBoundingClientRect();
         const railHeight = track.clientHeight;
-        const headerHeight = parseFloat(getComputedStyle(ruler).getPropertyValue("--site-header-height"));
-        viewportRange = gsap.utils.clamp(0.01, 1, (viewport - headerHeight) / (self.end + viewport));
+        viewportRange = gsap.utils.clamp(0.01, 1, viewport / (self.end + viewport));
 
         transitions = elements.map((element, index) => {
           const top = element.getBoundingClientRect().top + scroll;
-          const end = Math.min(self.end, top - headerHeight);
+          const end = Math.min(self.end, top);
           const sectionProgress = clamp(end / self.end || 0);
           entries[index].overview.style.setProperty("--section-progress", `${sectionProgress * 100}%`);
           return end;
@@ -299,13 +304,14 @@ export default function SectionRuler({ mainRef }) {
     });
 
     function setInspecting(enabled) {
-      if (enabled === inspecting) return;
-      inspecting = enabled;
-      ruler.toggleAttribute("data-inspecting", enabled);
+      const next = enabled && !atTop;
+      if (next === inspecting && (!atTop || inspection.progress === 0)) return;
+      inspecting = next;
+      ruler.toggleAttribute("data-inspecting", next);
       inspectionTween?.kill();
       inspectionTween = gsap.to(inspection, {
-        progress: enabled ? 1 : 0,
-        duration: compact.matches || reducedMotion.matches ? 0 : (enabled ? 0.34 : 0.46),
+        progress: next ? 1 : 0,
+        duration: atTop || compact.matches || reducedMotion.matches ? 0 : (next ? 0.34 : 0.46),
         ease: "power2.inOut",
         onUpdate() {
           drawScale();
@@ -400,7 +406,7 @@ export default function SectionRuler({ mainRef }) {
   }, [mainRef]);
 
   return (
-    <nav className="section-ruler" ref={rulerRef} aria-label="Navegación lateral">
+    <nav className="section-ruler" ref={rulerRef} aria-label="Navegación lateral" data-at-top="">
       <div className="section-ruler-track" aria-hidden="true">
         <div className="section-ruler-ticks-window">
           <div className="section-ruler-ticks">
@@ -434,7 +440,11 @@ export default function SectionRuler({ mainRef }) {
           href={`#${id}`}
           aria-label={label}
           onClick={(event) => followSection(event, id)}
+          style={{ "--pending-row": sections.length - 1 - index }}
         >
+          <span className="section-ruler-start" aria-hidden="true">
+            <Letters label={label} />
+          </span>
           <span
             className="section-ruler-heading"
             style={{ "--heading-row": index }}
@@ -442,7 +452,7 @@ export default function SectionRuler({ mainRef }) {
           >
             <Letters label={label} />
           </span>
-          <span className="section-ruler-pending" style={{ "--pending-row": sections.length - 1 - index }} aria-hidden="true">
+          <span className="section-ruler-pending" aria-hidden="true">
             <Letters label={label} />
           </span>
           <span className="section-ruler-flight" aria-hidden="true">

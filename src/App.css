@@ -16,22 +16,11 @@
   border-radius: 50%;
   border: 8px solid var(--text-primary);
   overflow: hidden;
-  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.4s ease;
+  transition: box-shadow 0.3s ease, border-color 0.4s ease;
   box-shadow: 0 6px 30px rgba(100, 100, 100, 0.6);
-  animation: avatar-heroIn 0.5s ease forwards;
-  opacity: 0;
-  transform: translateY(150px);
-}
-
-@keyframes avatar-heroIn {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .avatar-wrapper:hover {
-  transform: scale(1.05);
   box-shadow: var(--box-shadow-hover-avatar);
 }
 

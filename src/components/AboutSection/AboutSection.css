@@ -7,7 +7,7 @@
   --about-padding: clamp(14px, 2.5vw, 42px);
   display: grid;
   grid-template-rows: auto 1fr auto;
-  min-height: calc(100svh - var(--site-header-height) - var(--section-caption-height));
+  min-height: calc(100svh - var(--section-caption-height) - var(--mobile-header-height));
   margin-inline: var(--ruler-gutter);
 }
 
@@ -48,7 +48,6 @@
 }
 
 .about-portrait {
-  --portrait-mark: color-mix(in srgb, var(--text-primary) 68%, var(--ruler-line));
   position: relative;
   width: 100%;
   aspect-ratio: 1;
@@ -56,25 +55,22 @@
   outline: 1px solid var(--ruler-line);
 }
 
-.about-portrait::before,
 .about-portrait::after {
+  --portrait-mark: linear-gradient(var(--text-primary), var(--text-primary));
   position: absolute;
+  inset: -1px;
   z-index: 1;
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--portrait-mark);
+  background:
+    var(--portrait-mark) top left / 16px 2px no-repeat,
+    var(--portrait-mark) top left / 2px 16px no-repeat,
+    var(--portrait-mark) top right / 16px 2px no-repeat,
+    var(--portrait-mark) top right / 2px 16px no-repeat,
+    var(--portrait-mark) bottom left / 16px 2px no-repeat,
+    var(--portrait-mark) bottom left / 2px 16px no-repeat,
+    var(--portrait-mark) bottom right / 16px 2px no-repeat,
+    var(--portrait-mark) bottom right / 2px 16px no-repeat;
   pointer-events: none;
   content: "";
-}
-
-.about-portrait::before {
-  inset: 0 auto auto 0;
-  border-width: 1px 0 0 1px;
-}
-
-.about-portrait::after {
-  inset: auto 0 0 auto;
-  border-width: 0 1px 1px 0;
 }
 
 .about-portrait img {

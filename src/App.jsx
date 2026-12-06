@@ -28,6 +28,7 @@ function ScrollManager() {
 function App() {
   const [colors, setColors] = useState({ base: "#252525", active: "#a1a1a1" });
   const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "dark");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.remove("light", "dark");
@@ -43,12 +44,14 @@ function App() {
   return (
     <>
       <ScrollManager />
-      <Header theme={theme} setTheme={setTheme} />
-      <Routes>
-        <Route path="/" element={<HomePage colors={colors} />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      <Footer />
+      <Header theme={theme} setTheme={setTheme} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
+      <div inert={menuOpen}>
+        <Routes>
+          <Route path="/" element={<HomePage colors={colors} />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        <Footer />
+      </div>
     </>
   );
 }

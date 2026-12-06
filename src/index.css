@@ -1,5 +1,5 @@
 :root {
-  --site-header-height: 61px;
+  --mobile-header-height: 0px;
   --ruler-gutter: clamp(12rem, 13.5vw, 15rem);
   --ruler-line: #38393b;
   --ruler-surface: #141517;
@@ -48,7 +48,7 @@ html.light {
 
 @media (max-width: 768px) {
   :root {
-    --site-header-height: 53px;
+    --mobile-header-height: 53px;
     --ruler-gutter: 1.5rem;
   }
 }

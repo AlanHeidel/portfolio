@@ -1,6 +1,7 @@
-import { useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import DotField from "../components/backgrounds/DotField/DotField";
 import Avatar from "../assets/img-personal.webp";
+import DitheredAvatar from "../assets/Hero/img-personal-dithered.png";
 import { scrollToId } from "../utils/scrollToId.jsx";
 import {
   FaGithub,
@@ -19,6 +20,141 @@ import SectionRuler from "../components/SectionRuler/SectionRuler.jsx";
 import ParticleOrbit from "../components/ParticleOrbit/ParticleOrbit.jsx";
 import { cvUrl } from "../data/profile.js";
 import "./HomePage.css";
+
+const titleLines = ["Hola, soy", "Alan Heidel"];
+
+function HeroTitle() {
+  const decodeRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reducedMotion.matches) return;
+
+    const overlay = decodeRef.current;
+    const startedAt = performance.now();
+    let frameId;
+    let lastShuffle = -1;
+
+    function decode(now) {
+      const elapsed = now - startedAt;
+      if (elapsed >= 1_250 || reducedMotion.matches) {
+        overlay.hidden = true;
+        return;
+      }
+
+      const shuffle = Math.floor(elapsed / 32);
+      if (shuffle !== lastShuffle) {
+        lastShuffle = shuffle;
+        const revealedCount = Math.floor(elapsed / 70);
+        let position = 0;
+
+        titleLines.forEach((line, index) => {
+          overlay.children[index].textContent = Array.from(line, (character) => {
+            if (character === " " || character === ",") return character;
+            if (position++ < revealedCount) return character;
+            const characters = "il".includes(character) ? "|!:." : "#$&?<>+=*01";
+            return characters[Math.floor(Math.random() * characters.length)];
+          }).join("");
+        });
+      }
+
+      frameId = window.requestAnimationFrame(decode);
+    }
+
+    decode(startedAt);
+    overlay.hidden = false;
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      overlay.hidden = true;
+    };
+  }, []);
+
+  return (
+    <h1 className="title" id="home-title">
+      <span className="hero-title-decode" aria-hidden="true" ref={decodeRef} hidden>
+        {titleLines.map((line) => <span className="hero-title-line" key={line} />)}
+      </span>
+      <span className="hero-title-text">
+        {titleLines[0]} <span className="hero-title-line">{titleLines[1]}</span>
+      </span>
+    </h1>
+  );
+}
+
+function revealAvatarDither(event) {
+  if (event.pointerType === "touch") return;
+
+  const portrait = event.currentTarget;
+  const { left, top, width, height } = portrait.getBoundingClientRect();
+  portrait.style.setProperty("--reveal-x", `${((event.clientX - left) / width) * 100}%`);
+  portrait.style.setProperty("--reveal-y", `${((event.clientY - top) / height) * 100}%`);
+  portrait.setAttribute("data-reveal", "");
+}
+
+function hideAvatarDither(event) {
+  event.currentTarget.removeAttribute("data-reveal");
+}
+
+const portraitGridSize = 24;
+
+function HeroPortrait() {
+  const portraitRef = useRef(null);
+
+  useEffect(() => {
+    const portrait = portraitRef.current;
+    let cancelled = false;
+
+    const images = Array.from(portrait.querySelectorAll("img"), (image) => image.decode());
+    Promise.allSettled(images).then(() => {
+      if (cancelled) return;
+
+      portrait.querySelectorAll(".avatar-assembly-pixel").forEach((pixel) => {
+        pixel.style.setProperty("--assembly-delay", `${Math.round(Math.random() * 950)}ms`);
+      });
+      portrait.setAttribute("data-assembly-ready", "");
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return (
+    <div className="avatar-wrapper">
+      <div
+        className="avatar-portrait"
+        ref={portraitRef}
+        onPointerEnter={revealAvatarDither}
+        onPointerMove={revealAvatarDither}
+        onPointerLeave={hideAvatarDither}
+        onPointerCancel={hideAvatarDither}
+      >
+        <svg className="avatar-assembly-definitions" width="0" height="0" aria-hidden="true">
+          <defs>
+            <mask id="hero-avatar-assembly" maskContentUnits="objectBoundingBox" shapeRendering="crispEdges">
+              {Array.from({ length: portraitGridSize ** 2 }, (_, index) => (
+                <rect
+                  className="avatar-assembly-pixel"
+                  key={index}
+                  x={(index % portraitGridSize) / portraitGridSize}
+                  y={Math.floor(index / portraitGridSize) / portraitGridSize}
+                  width={1 / portraitGridSize}
+                  height={1 / portraitGridSize}
+                  fill="white"
+                />
+              ))}
+            </mask>
+          </defs>
+        </svg>
+        <img src={DitheredAvatar} alt="" />
+        <div className="avatar-portrait-assembly">
+          <img className="avatar-portrait-color" src={Avatar} alt="Alan Heidel" />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function HomePage({ colors }) {
   const mainRef = useRef(null);
@@ -42,7 +178,7 @@ export default function HomePage({ colors }) {
               </div>
               <div className="presentation-container">
                 <div>
-                  <h1 className="title" id="home-title">Hola, soy <span>Alan Heidel</span></h1>
+                  <HeroTitle />
                   <span className="sub-title">Cloud y ciberseguridad</span>
                 </div>
                 <div className="description-content">
@@ -92,9 +228,7 @@ export default function HomePage({ colors }) {
                 </div>
               </div>
               <div className="avatar-content">
-                <div className="avatar-wrapper">
-                  <img src={Avatar} alt="Alan Heidel" />
-                </div>
+                <HeroPortrait />
                 <ParticleOrbit color={colors.active} />
               </div>
             </div>

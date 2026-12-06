@@ -4,7 +4,7 @@
   grid-template-columns: minmax(172px, 0.88fr) minmax(0, 2.6fr);
   align-items: center;
   gap: clamp(14px, 2.4vw, 40px);
-  min-height: calc(100svh - var(--site-header-height) - var(--section-caption-height));
+  min-height: calc(100svh - var(--section-caption-height) - var(--mobile-header-height));
   margin-inline: var(--ruler-gutter);
   padding: clamp(24px, 4.5vh, 56px) clamp(12px, 2vw, 34px);
 }

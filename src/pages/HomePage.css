@@ -20,7 +20,7 @@
 }
 
 .home-page .main-content > section {
-  scroll-margin-top: var(--site-header-height);
+  scroll-margin-top: var(--mobile-header-height);
   background-color: var(--ruler-surface);
   transition: background-color 0.4s ease;
 }
@@ -56,13 +56,13 @@
 .hero-frame {
   display: grid;
   grid-template-rows: 1fr auto;
-  min-height: calc(100svh - var(--site-header-height));
+  min-height: calc(100svh - var(--mobile-header-height));
   margin-inline: var(--ruler-gutter);
 }
 
 .section-caption {
   position: sticky;
-  top: var(--site-header-height);
+  top: var(--mobile-header-height);
   z-index: 5;
   box-sizing: border-box;
   display: flex;
@@ -107,6 +107,7 @@
 }
 
 .index-container .title {
+  position: relative;
   margin: 0;
   font-size: clamp(2.15rem, 4.55vw, 6rem);
   font-weight: 800;
@@ -114,8 +115,20 @@
   letter-spacing: -0.055em;
 }
 
-.index-container .title span {
+.hero-title-line {
   display: block;
+}
+
+.hero-title-decode {
+  position: absolute;
+  inset: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-title-decode:not([hidden]) + .hero-title-text {
+  color: transparent;
 }
 
 .index-container .sub-title {
@@ -225,6 +238,72 @@
   margin: 0;
 }
 
+.avatar-portrait {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.avatar-portrait img {
+  display: block;
+}
+
+.avatar-assembly-definitions,
+.avatar-portrait-assembly {
+  position: absolute;
+  pointer-events: none;
+}
+
+.avatar-portrait-assembly {
+  inset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .avatar-portrait-assembly {
+    mask-image: url("#hero-avatar-assembly");
+  }
+
+  .avatar-assembly-pixel {
+    opacity: 0;
+  }
+
+  .avatar-portrait[data-assembly-ready] .avatar-assembly-pixel {
+    animation: avatar-pixel-in 85ms ease-out var(--assembly-delay) forwards;
+  }
+}
+
+@keyframes avatar-pixel-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@property --avatar-dither-reveal {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.avatar-portrait-color {
+  --avatar-dither-reveal: 0;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: radial-gradient(
+    ellipse 62% 62% at var(--reveal-x, 50%) var(--reveal-y, 50%),
+    rgb(0 0 0 / calc(1 - var(--avatar-dither-reveal))) 10%,
+    rgb(0 0 0 / calc(1 - var(--avatar-dither-reveal) * 0.85)) 30%,
+    rgb(0 0 0 / calc(1 - var(--avatar-dither-reveal) * 0.42)) 54%,
+    rgb(0 0 0 / calc(1 - var(--avatar-dither-reveal) * 0.12)) 76%,
+    black 100%
+  );
+  transition: --avatar-dither-reveal 240ms ease;
+}
+
+.avatar-portrait[data-reveal] .avatar-portrait-color {
+  --avatar-dither-reveal: 1;
+}
+
 .particle-orbit {
   position: absolute;
   inset: -32%;
@@ -266,10 +345,6 @@
 }
 
 @media (max-width: 768px) {
-  :is(#projects, #skills) > .section-caption {
-    border-top: 1px solid var(--ruler-line);
-  }
-
   .index-main-content {
     grid-template-columns: minmax(0, 1fr);
     gap: 34px;
@@ -291,12 +366,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-frame :is(.avatar-wrapper, .slider-track) {
-    animation: none;
+  .avatar-portrait-color {
+    transition: none;
   }
 
-  .hero-frame .avatar-wrapper {
-    opacity: 1;
-    transform: none;
+  .hero-frame .slider-track {
+    animation: none;
   }
 }

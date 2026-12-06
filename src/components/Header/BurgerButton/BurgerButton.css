@@ -1,40 +1,55 @@
 .burger-button {
-    all: unset;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    cursor: pointer;
-    width: 40px;
-    height: 30px;
-    justify-content: space-between;
-    z-index: 99;
-    transition: all .3s ease;
+  position: relative;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.burger-button:hover {
+  background: var(--bg-hover-header);
 }
 
 .burger-button span {
-    width: 40px;
-    height: 5px;
-    background: var(--text-secondary);
-    border-radius: 100px;
-    display: inline-block;
-    transition: 0.3s ease;
-    left: 0;
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 20px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: translate(-50%, -50%) translateY(var(--burger-offset, 0px)) rotate(var(--burger-rotation, 0deg));
+  transition: transform 200ms ease, opacity 150ms ease;
+}
+
+.burger-button .top {
+  --burger-offset: -6px;
+}
+
+.burger-button .bottom {
+  --burger-offset: 6px;
+}
+
+.burger-button.open :is(.top, .bottom) {
+  --burger-offset: 0px;
 }
 
 .burger-button.open .top {
-    transform: translateY(12px) rotate(45deg);
-    transform-origin: center;
-    width: auto;
+  --burger-rotation: 45deg;
 }
 
 .burger-button.open .bottom {
-    transform: translateY(-13px) rotate(-45deg);
-    transform-origin: center;
-    width: auto;
-    box-shadow: 0 0 10px #495057;
+  --burger-rotation: -45deg;
 }
 
 .burger-button.open .middle {
-    transform: translateX(-20px);
-    opacity: 0;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burger-button span {
+    transition: none;
+  }
 }

@@ -1,39 +1,22 @@
 import "./Header.css";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FaDownload } from "react-icons/fa";
 import Icon from "../../assets/icon.svg";
 import Icon2 from "../../assets/icon2.svg";
 import SunIcon from "../../assets/theme/sun-icon.svg";
 import MoonIcon from "../../assets/theme/moon-icon.svg";
 import { scrollToId } from "../../utils/scrollToId.jsx";
-import BurgerButton from "./BurgerButton/BurgerButton.jsx";
 import { cvUrl } from "../../data/profile.js";
+import { sections } from "../../data/sections.js";
+import BurgerButton from "./BurgerButton/BurgerButton.jsx";
 
 const FULL_NAME = "Alan Heidel";
-const navLinks = [
-  { label: "Inicio", id: "home" },
-  { label: "Proyectos", id: "projects" },
-  { label: "Sobre mí", id: "aboutme" },
-  { label: "Skills", id: "skills" },
-  { label: "Contacto", id: "contact" },
-];
+const mobileLinks = [{ id: "home", label: "Inicio" }, ...sections];
 
-export default function Header({ theme, setTheme }) {
-  const [menuOpen, setMenuOpen] = useState(false);
+export default function Header({ theme, setTheme, menuOpen, setMenuOpen }) {
   const [scrolled, setScrolled] = useState(false);
   const [displayName, setDisplayName] = useState(FULL_NAME);
   const headerRef = useRef(null);
-
-  useEffect(() => {
-    const onClickOutside = (event) => {
-      if (headerRef.current && !headerRef.current.contains(event.target)) {
-        setMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", onClickOutside);
-    return () => document.removeEventListener("mousedown", onClickOutside);
-  }, []);
 
   const toggleTheme = () => setTheme((prev) => (prev === "dark" ? "light" : "dark"));
 
@@ -61,64 +44,86 @@ export default function Header({ theme, setTheme }) {
     return () => clearTimeout(timeout);
   }, [scrolled, displayName]);
 
-  const handleNavClick = (id) => {
+  const closeMenu = useCallback(() => {
     setMenuOpen(false);
-    scrollToId(id);
-  };
+    headerRef.current.querySelector(".burger-button")?.focus({ preventScroll: true });
+  }, [setMenuOpen]);
 
-  const renderLinks = () => navLinks.map(({ label, id }) => (
-    <li key={id}>
-      <button
-        className={!scrolled && id === "home" ? "active" : ""}
-        onClick={() => handleNavClick(id)}
-      >
-        {label}
-      </button>
-    </li>
-  ));
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const desktop = window.matchMedia("(min-width: 769px)");
+    const listeners = new AbortController();
+    const { signal } = listeners;
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenu();
+    }, { signal });
+    desktop.addEventListener("change", (event) => {
+      if (event.matches) setMenuOpen(false);
+    }, { signal });
+
+    return () => listeners.abort();
+  }, [menuOpen, closeMenu, setMenuOpen]);
+
+  function navigateTo(id) {
+    if (menuOpen) {
+      setMenuOpen(false);
+      requestAnimationFrame(() => scrollToId(id));
+    } else {
+      scrollToId(id);
+    }
+  }
 
   return (
-    <header ref={headerRef} className="site-header">
-      <div className="header-container">
-        <button type="button" onClick={() => handleNavClick("home")} aria-label="Alan Heidel, inicio" className="name-container">
-          <span className="name-mark">
-            <img src={Icon} alt="" width={18} height={18} />
-            <span className="name">{displayName}</span>
-            <img src={Icon2} alt="" width={18} height={18} />
-          </span>
+    <header className="site-sidebar" ref={headerRef} data-menu-open={menuOpen ? "" : undefined}>
+      <button type="button" onClick={() => navigateTo("home")} aria-label="Alan Heidel, inicio" className="sidebar-brand">
+        <img src={Icon} alt="" width={20} height={20} />
+        <span className="sidebar-name">{displayName}</span>
+        <img src={Icon2} alt="" width={20} height={20} />
+      </button>
+
+      <div className="sidebar-actions">
+        <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label="Cambiar tema">
+          <img
+            src={SunIcon}
+            alt=""
+            className={`theme-icon ${theme === "dark" ? "show" : ""}`}
+          />
+          <img
+            src={MoonIcon}
+            alt=""
+            className={`theme-icon ${theme === "light" ? "show" : ""}`}
+          />
         </button>
 
-        <nav className="header-nav-desktop" aria-label="Navegación principal">
-          <ul className="header-list">{renderLinks()}</ul>
-        </nav>
-
-        <div className="header-actions">
-          <button className="theme-toggle" onClick={toggleTheme} aria-label="Cambiar tema">
-            <img
-              src={SunIcon}
-              alt=""
-              className={`theme-icon ${theme === "dark" ? "show" : ""}`}
-            />
-            <img
-              src={MoonIcon}
-              alt=""
-              className={`theme-icon ${theme === "light" ? "show" : ""}`}
-            />
-          </button>
-          <a className="header-cv" href={cvUrl} target="_blank" rel="noreferrer" aria-label="Descargar CV">
-            <FaDownload aria-hidden="true" />
-            <span><span className="header-cv-verb">Descargar </span>CV</span>
-          </a>
-          <div className="burger-button-container">
-            <BurgerButton open={menuOpen} setOpen={setMenuOpen} />
-          </div>
+        <a className="sidebar-cv" href={cvUrl} target="_blank" rel="noreferrer" aria-label="Descargar CV">
+          <FaDownload aria-hidden="true" />
+          <span><span className="sidebar-cv-verb">Descargar </span>CV</span>
+        </a>
+        <div className="mobile-menu-toggle">
+          <BurgerButton open={menuOpen} setOpen={setMenuOpen} controls="mobile-navigation" />
         </div>
       </div>
-      <div className={`menu-mobile ${menuOpen ? "open" : ""}`}>
-        <nav className="header-nav-mobile" aria-label="Navegación principal">
-          <ul className="header-list">{renderLinks()}</ul>
-        </nav>
-      </div>
+
+      {menuOpen && (
+        <button type="button" className="mobile-nav-backdrop" aria-label="Cerrar menú" tabIndex={-1} onClick={closeMenu} />
+      )}
+      <nav className="mobile-nav" id="mobile-navigation" aria-label="Navegación principal" hidden={!menuOpen}>
+        <ul>
+          {mobileLinks.map(({ id, label }) => (
+            <li key={id}>
+              <a href={`#${id}`} onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                navigateTo(id);
+              }}>
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </header>
   );
 }
